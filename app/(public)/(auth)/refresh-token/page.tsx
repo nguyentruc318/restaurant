@@ -1,0 +1,38 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
+
+import {
+  checkAndRefreshToken,
+  getRefreshTokenFromLocalStorage,
+} from "@/lib/utils";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef } from "react";
+function RefreshToken() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const refreshToken = searchParams.get("refreshToken");
+  const redirectPath = searchParams.get("redirect");
+  const ref = useRef<any>(null);
+  useEffect(() => {
+    if (
+      ref.current ||
+      (refreshToken && refreshToken === getRefreshTokenFromLocalStorage())
+    ) {
+      checkAndRefreshToken({
+        onSuccess: () => {
+          router.push(redirectPath || "/");
+        },
+      });
+    } else {
+      router.push("/");
+    }
+  }, [router, refreshToken, redirectPath]);
+  return <div>LogoutPage</div>;
+}
+export default function RefreshTokenPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <RefreshToken />
+    </Suspense>
+  );
+}
